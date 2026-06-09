@@ -284,7 +284,12 @@ class AppService implements IInitializable, IDisposable {
 
     if (!connection) throw new Error('SSH connection not found');
 
-    const { host, username, port } = connection;
+    // Prefer the ~/.ssh/config alias when present so editors/terminals open via the
+    // alias (letting ssh config resolve hostname/user/port) instead of the stored IP.
+    const alias = connection.metadata?.sshConfigAlias;
+    const host = alias ?? connection.host;
+    const username = alias ? '' : connection.username;
+    const { port } = connection;
 
     if (appId === 'vscode' || appId === 'vscodium' || appId === 'cursor' || appId === 'zed') {
       await shell.openExternal(buildRemoteEditorUrl(appId, host, username, target, port));
