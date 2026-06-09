@@ -5,6 +5,7 @@ import type {
   TaskLifecycleStatus,
 } from '@shared/core/tasks/tasks';
 import { createRPCController } from '@shared/lib/ipc/rpc';
+import { generateBranchSlug } from './name-generation/generateBranchSlug';
 import { generateTaskName } from './name-generation/generateTaskName';
 import { taskService } from './task-service';
 
@@ -52,4 +53,5 @@ export const taskController = createRPCController({
     return taskService.provisionWorkspace(taskId);
   },
   generateTaskName,
+  generateBranchSlug,
 });

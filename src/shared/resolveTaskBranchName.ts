@@ -24,6 +24,12 @@ export function resolveTaskBranchName({
     return linearBranchName;
   }
 
+  // Jira tasks use the auto-filled `SC-<key>-<slug>` name verbatim as the branch —
+  // no prefix, no random suffix — so the branch matches the exact intended form.
+  if (linkedIssue?.provider === 'jira') {
+    return rawBranch;
+  }
+
   const shouldAppendSuffix =
     appendRandomSuffix && !disableRandomSuffix && linkedIssue?.provider !== 'linear';
   const branch = shouldAppendSuffix ? `${rawBranch}-${suffix}` : rawBranch;

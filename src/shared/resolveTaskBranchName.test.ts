@@ -37,22 +37,38 @@ describe('resolveTaskBranchName', () => {
     expect(branchName).toBe('emdash/linear-issue-branch-name-creation');
   });
 
-  it('keeps the existing format for non-Linear issues', () => {
+  it('keeps the existing format for non-Linear, non-Jira issues', () => {
     const branchName = resolveTaskBranchName({
       rawBranch: 'bugfix-login',
       branchPrefix: 'emdash',
       suffix: 'xyz99',
       appendRandomSuffix: true,
       linkedIssue: {
-        provider: 'jira',
-        url: 'https://example.atlassian.net/browse/APP-42',
+        provider: 'github',
+        url: 'https://github.com/acme/app/issues/42',
         title: 'Fix login bug',
-        identifier: 'APP-42',
-        branchName: 'someone/app-42-fix-login-bug',
+        identifier: '#42',
       },
     });
 
     expect(branchName).toBe('emdash/bugfix-login-xyz99');
+  });
+
+  it('uses the raw branch verbatim for Jira issues (no prefix, no suffix)', () => {
+    const branchName = resolveTaskBranchName({
+      rawBranch: 'SC-12941-toronto-event-app-downloads',
+      branchPrefix: 'emdash',
+      suffix: 'xyz99',
+      appendRandomSuffix: true,
+      linkedIssue: {
+        provider: 'jira',
+        url: 'https://example.atlassian.net/browse/SC-12941',
+        title: 'Report app downloads around the Toronto event',
+        identifier: 'SC-12941',
+      },
+    });
+
+    expect(branchName).toBe('SC-12941-toronto-event-app-downloads');
   });
 
   it('omits only the random suffix when disabled', () => {
